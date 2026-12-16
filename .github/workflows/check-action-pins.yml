@@ -6,8 +6,9 @@ name: "Check GitHub Action pins"
 # Usage and overrides: docs/check-action-pins.md
 #
 # Config:
-#   - `inputs.config` empty (default): configs/pinact.yaml from
-#     Infisical/common-actions at `inputs.config-ref`.
+#   - `inputs.config` empty (default): the pinact.yaml in
+#     .github/actions/pinact-default-config, from the same commit as this
+#     workflow.
 #   - `inputs.config` set: that file in the caller repo, used as is. The job
 #     fails if it does not exist.
 # The job summary records which one was used.
@@ -19,10 +20,6 @@ on:
                 description: "Optional override: path to a pinact config in the caller repo, used instead of the shared default."
                 type: string
                 default: ""
-            config-ref:
-                description: "Ref of Infisical/common-actions to read the shared default config from."
-                type: string
-                default: "main"
             min-age:
                 description: "Optional minimum release age in days, passed as pinact's --min-age."
                 type: string
@@ -35,9 +32,6 @@ on:
 permissions:
     contents: read
 
-env:
-    SHARED_DIR: .common-actions
-
 jobs:
     pinact:
         name: Actions pinned, verified and old enough
@@ -49,28 +43,23 @@ jobs:
               with:
                   persist-credentials: false
 
-            # pinact's file patterns are anchored at the workspace root, so this
-            # checkout does not match them and is never itself checked.
-            - name: ☁️ Checkout shared default config
+            # $/ resolves to this repository at the commit this workflow runs
+            # from, not to the caller, so the default config always matches the
+            # SHA the caller pinned.
+            - name: Locate shared default config
+              id: default
               if: inputs.config == ''
-              uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
-              with:
-                  repository: Infisical/common-actions
-                  ref: ${{ inputs.config-ref }}
-                  path: ${{ env.SHARED_DIR }}
-                  sparse-checkout: configs/pinact.yaml
-                  sparse-checkout-cone-mode: false
-                  persist-credentials: false
+              uses: $/.github/actions/pinact-default-config
 
             - name: Resolve config
               id: config
               env:
                   CONFIG_PATH: ${{ inputs.config }}
-                  CONFIG_REF: ${{ inputs.config-ref }}
+                  DEFAULT_PATH: ${{ steps.default.outputs.path }}
               run: |
                   if [ -z "$CONFIG_PATH" ]; then
-                      path="$SHARED_DIR/configs/pinact.yaml"
-                      source="shared default: Infisical/common-actions configs/pinact.yaml @ $CONFIG_REF"
+                      path="$DEFAULT_PATH"
+                      source="shared default (Infisical/common-actions, same commit as this workflow)"
                   elif [ -f "$CONFIG_PATH" ]; then
                       path="$CONFIG_PATH"
                       source="caller override: $CONFIG_PATH"

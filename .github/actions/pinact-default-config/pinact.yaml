@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/suzuki-shunsuke/pinact/main/json-schema/pinact.json
-# Default config for .github/workflows/check-action-pins.yml. Used when the
-# caller repo has no config of its own. Paths are relative to the caller's
-# workspace.
+# Shared default config for .github/workflows/check-action-pins.yml, served by
+# the pinact-default-config action next to it. Used when the caller does not set
+# `config`. Paths are relative to the caller's workspace.
 version: 3
 files:
   - pattern: .github/workflows/*.yml

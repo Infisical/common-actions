@@ -6,8 +6,8 @@ Shared CI/CD actions and configurations for Infisical repositories
 ```
 .github/
   workflows/   Reusable workflows (on: workflow_call). GitHub only loads them from here.
-  actions/     Composite actions, one folder per action with an action.yml.
-configs/       Shared default configs that the workflows read at run time.
+  actions/     Composite actions, one folder per action with an action.yml. Shared
+               configs live next to the action that serves them.
 docs/          One page per shared workflow or action.
 ```
 

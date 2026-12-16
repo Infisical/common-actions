@@ -38,26 +38,20 @@ a PR that touches workflows.
 | Input        | Default         | Purpose                                                                         |
 | ------------ | --------------- | ------------------------------------------------------------------------------- |
 | `config`     | (none)          | Optional override: path to a pinact config in the caller repo. If set, the file must exist. |
-| `config-ref` | `main`          | Ref of this repo to read the shared default config from.                        |
 | `min-age`    | (from config)   | Minimum release age in days, passed as pinact's `--min-age`. See below.          |
 | `runs-on`    | `ubuntu-latest` | Runner label.                                                                   |
 
-Without `config`, the workflow uses the shared default, [`configs/pinact.yaml`](../configs/pinact.yaml),
+Without `config`, the workflow uses the shared default,
+[`pinact.yaml`](../.github/actions/pinact-default-config/pinact.yaml) in the `pinact-default-config` action,
 even if the caller repo has a `.pinact.yaml` of its own. It checks `.github/workflows/*` and
 `.github/actions/*/action.y{a,}ml`, requires actions to be at least 7 days old on every run, and skips
-`aquasecurity/*` actions, which pinact cannot verify from Actions runners.
+`aquasecurity/*` actions, which pinact cannot verify from Actions runners, as well as references to
+`Infisical/common-actions` itself.
 
-A reusable workflow cannot see the ref it was called at, so the default config is read from `main`
-unless you say otherwise. To keep the config in step with the workflow, set `config-ref` to the same
-SHA you pin:
-
-```yaml
-jobs:
-    check-action-pins:
-        uses: Infisical/common-actions/.github/workflows/check-action-pins.yml@<sha> # vX.Y.Z
-        with:
-            config-ref: <sha>
-```
+The workflow loads that action with `uses: $/...`, which GitHub resolves to this repository at the
+commit the workflow is running from. The default config therefore always comes from the same SHA you
+pinned, and updates only when you bump the pin. This needs runner 2.336.0 or newer and is not
+available on GitHub Enterprise Server.
 
 To change only the cooldown:
 
@@ -72,7 +66,7 @@ your own config and leave `min-age` empty.
 
 For anything else, such as extra file patterns or ignore rules, commit your own config and point at it.
 A caller config replaces the shared default completely, so start from a copy of
-[`configs/pinact.yaml`](../configs/pinact.yaml):
+the [shared default](../.github/actions/pinact-default-config/pinact.yaml):
 
 ```yaml
         with:
@@ -81,6 +75,6 @@ A caller config replaces the shared default completely, so start from a copy of
 
 If the file is missing, the job fails instead of falling back to the shared default.
 
-The job summary of each run names the config it used: the shared default and its ref, or the override path.
+The job summary of each run names the config it used: the shared default or the override path.
 
 See the [pinact config reference](https://github.com/suzuki-shunsuke/pinact#configuration) for the format.

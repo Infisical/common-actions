@@ -12,7 +12,6 @@ permissions:
 
 jobs:
     check-action-pins:
-        uses: ./.github/workflows/check-action-pins.yml
-        with:
-            # Test the PR's own default config, not the one on main.
-            config-ref: ${{ github.event.pull_request.head.sha }}
+        # $/ runs this repo's workflow, and the default config it loads, from
+        # the PR's own commit.
+        uses: $/.github/workflows/check-action-pins.yml

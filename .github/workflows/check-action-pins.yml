@@ -1,0 +1,94 @@
+name: "Check GitHub Action pins"
+
+# Reusable workflow: fails when an action is not pinned to a SHA, when its
+# version comment is not the tag of that SHA, or when the release is younger
+# than the minimum age. It only checks, never edits.
+# Usage and overrides: docs/check-action-pins.md
+#
+# Config:
+#   - `inputs.config` empty (default): configs/pinact.yaml from
+#     Infisical/common-actions at `inputs.config-ref`.
+#   - `inputs.config` set: that file in the caller repo, used as is. The job
+#     fails if it does not exist.
+# The job summary records which one was used.
+
+on:
+    workflow_call:
+        inputs:
+            config:
+                description: "Optional override: path to a pinact config in the caller repo, used instead of the shared default."
+                type: string
+                default: ""
+            config-ref:
+                description: "Ref of Infisical/common-actions to read the shared default config from."
+                type: string
+                default: "main"
+            min-age:
+                description: "Optional minimum release age in days, passed as pinact's --min-age."
+                type: string
+                default: ""
+            runs-on:
+                description: "Runner label for the job."
+                type: string
+                default: "ubuntu-latest"
+
+permissions:
+    contents: read
+
+env:
+    SHARED_DIR: .common-actions
+
+jobs:
+    pinact:
+        name: Actions pinned, verified and old enough
+        runs-on: ${{ inputs.runs-on }}
+        timeout-minutes: 10
+        steps:
+            - name: ☁️ Checkout source
+              uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+              with:
+                  persist-credentials: false
+
+            # pinact's file patterns are anchored at the workspace root, so this
+            # checkout does not match them and is never itself checked.
+            - name: ☁️ Checkout shared default config
+              if: inputs.config == ''
+              uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+              with:
+                  repository: Infisical/common-actions
+                  ref: ${{ inputs.config-ref }}
+                  path: ${{ env.SHARED_DIR }}
+                  sparse-checkout: configs/pinact.yaml
+                  sparse-checkout-cone-mode: false
+                  persist-credentials: false
+
+            - name: Resolve config
+              id: config
+              env:
+                  CONFIG_PATH: ${{ inputs.config }}
+                  CONFIG_REF: ${{ inputs.config-ref }}
+              run: |
+                  if [ -z "$CONFIG_PATH" ]; then
+                      path="$SHARED_DIR/configs/pinact.yaml"
+                      source="shared default: Infisical/common-actions configs/pinact.yaml @ $CONFIG_REF"
+                  elif [ -f "$CONFIG_PATH" ]; then
+                      path="$CONFIG_PATH"
+                      source="caller override: $CONFIG_PATH"
+                  else
+                      echo "::error::config is set to '$CONFIG_PATH', but that file does not exist."
+                      exit 1
+                  fi
+                  echo "Using $source"
+                  echo "**pinact config:** $source" >> "$GITHUB_STEP_SUMMARY"
+                  echo "path=$path" >> "$GITHUB_OUTPUT"
+
+            # verify resolves each "# vX.Y.Z" comment and fails if it is not the
+            # tag of the pinned SHA, so a forged comment cannot hide a commit.
+            - name: Check pins
+              uses: suzuki-shunsuke/pinact-action@b1a1f46bb10f2908950d95f626ca8cc109e2cf7d # v3.1.0
+              with:
+                  fix: "false"
+                  verify: "true"
+                  verify_min_age: "true"
+                  min_age: ${{ inputs.min-age }}
+                  config: ${{ steps.config.outputs.path }}

@@ -1,0 +1,25 @@
+name: "pinact default config"
+description: "Returns the path to the shared default pinact config that ships with this action."
+
+# Called from check-action-pins.yml with `uses: $/...`, which resolves to this
+# repository at the commit the workflow is running from. The config therefore
+# always matches the workflow version the caller pinned, with no extra checkout.
+
+outputs:
+    path:
+        description: "Absolute path to the default pinact config."
+        value: ${{ steps.locate.outputs.path }}
+
+runs:
+    using: composite
+    steps:
+        - name: Locate config
+          id: locate
+          shell: bash
+          run: |
+              path="$GITHUB_ACTION_PATH/pinact.yaml"
+              if [ ! -f "$path" ]; then
+                  echo "::error::Default pinact config not found at $path."
+                  exit 1
+              fi
+              echo "path=$path" >> "$GITHUB_OUTPUT"

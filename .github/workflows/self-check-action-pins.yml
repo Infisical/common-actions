@@ -1,0 +1,17 @@
+name: "Self-check GitHub Action pins"
+
+# Runs this repo's own reusable workflow against itself, so the pins inside
+# the shared workflows are held to the same rules they enforce.
+# No paths filter: the job is cheap, and an unfiltered check can be made a
+# required status check without blocking PRs that never trigger it.
+on:
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    check-action-pins:
+        # $/ runs this repo's workflow, and the default config it loads, from
+        # the PR's own commit.
+        uses: $/.github/workflows/check-action-pins.yml

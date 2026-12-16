@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/suzuki-shunsuke/pinact/main/json-schema/pinact.json
+# Shared default config for .github/workflows/check-action-pins.yml, served by
+# the pinact-default-config action next to it. Used when the caller does not set
+# `config`. Paths are relative to the caller's workspace.
+version: 3
+files:
+  - pattern: .github/workflows/*.yml
+  - pattern: .github/workflows/*.yaml
+  - pattern: .github/actions/*/action.yml
+  - pattern: .github/actions/*/action.yaml
+
+# Supply-chain cooldown: every pinned action must be at least 7 days old,
+# checked on every run, not only when an action is updated.
+min_age:
+  value: 7
+  always: true
+
+rules:
+  - ignore: true
+    conditions:
+      # aquasecurity's org has an IP allow list that refuses authenticated API calls
+      # from Actions runners, so pinact cannot verify these in CI.
+      - expr: ActionRepoOwner == "aquasecurity"
+      # Exception for this repository to prevent chicken-and-egg: the shared config is used to check itself, so it must be ignored.
+      - expr: ActionRepoOwner == "Infisical" && ActionRepoName == "common-actions"
+

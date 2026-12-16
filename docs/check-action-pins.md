@@ -25,7 +25,7 @@ jobs:
         uses: Infisical/common-actions/.github/workflows/check-action-pins.yml@<sha> # vX.Y.Z
 ```
 
-Pin the reference to a SHA with its tag comment, like any other action. The check applies to this line too.
+Pin the reference to a SHA with its tag comment, like any other action.
 
 Leave out a `paths` filter if you make this a required status check. GitHub never reports a check that
 a filter skipped, so PRs that touch no workflow files would wait for it forever. The job is light (a

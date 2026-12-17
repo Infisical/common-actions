@@ -1,13 +1,17 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/suzuki-shunsuke/pinact/main/json-schema/pinact.json
 # Shared default config for .github/workflows/check-action-pins.yml, served by
 # the pinact-default-config action next to it. Used when the caller does not set
-# `config`. Paths are relative to the caller's workspace.
+# `config`.
+#
+# There is deliberately no `files:` block. pinact reads `files[].pattern`
+# relative to the directory of this config file, which at runtime is the
+# downloaded copy of common-actions, not the caller's checkout, so any pattern
+# here would match nothing and the check would pass without scanning anything.
+# Without `files:`, pinact uses its built-in patterns from the working directory
+# (the caller's checkout): .github/workflows/*.y{a,}ml and action.y{a,}ml at
+# the root and up to three directories deep, which covers
+# .github/actions/<name>/action.y{a,}ml.
 version: 3
-files:
-  - pattern: .github/workflows/*.yml
-  - pattern: .github/workflows/*.yaml
-  - pattern: .github/actions/*/action.yml
-  - pattern: .github/actions/*/action.yaml
 
 # Supply-chain cooldown: every pinned action must be at least 7 days old,
 # checked on every run, not only when an action is updated.

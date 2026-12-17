@@ -43,8 +43,10 @@ a PR that touches workflows.
 
 Without `config`, the workflow uses the shared default,
 [`pinact.yaml`](../.github/actions/pinact-default-config/pinact.yaml) in the `pinact-default-config` action,
-even if the caller repo has a `.pinact.yaml` of its own. It checks `.github/workflows/*` and
-`.github/actions/*/action.y{a,}ml`, requires actions to be at least 7 days old on every run, and skips
+even if the caller repo has a `.pinact.yaml` of its own. It has no `files:` block, so pinact uses its
+built-in patterns from the caller's checkout: `.github/workflows/*.y{a,}ml`, and `action.y{a,}ml` at the
+root and up to three directories deep (which covers `.github/actions/<name>/action.y{a,}ml`). It requires
+actions to be at least 7 days old on every run, and skips
 `aquasecurity/*` actions, which pinact cannot verify from Actions runners, as well as references to
 `Infisical/common-actions` itself.
 
@@ -74,6 +76,19 @@ the [shared default](../.github/actions/pinact-default-config/pinact.yaml):
 ```
 
 If the file is missing, the job fails instead of falling back to the shared default.
+
+pinact reads `files[].pattern` relative to the directory of the config file, not the repo root. With a
+config at `.github/pinact.yaml`, write `workflows/*.yml`, not `.github/workflows/*.yml`:
+
+```yaml
+# .github/pinact.yaml
+files:
+  - pattern: workflows/*.yml     # matches .github/workflows/*.yml
+  - pattern: actions/*/action.yml
+```
+
+The simplest option is to leave `files:` out, as the shared default does, and let pinact use its
+built-in patterns.
 
 The job summary of each run names the config it used: the shared default or the override path.
 

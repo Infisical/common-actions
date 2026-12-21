@@ -5,7 +5,7 @@
 
 - is not pinned to a full commit SHA,
 - has a version comment that is not the tag of that SHA, or
-- was released more recently than the minimum age (7 days by default).
+- was released more recently than the minimum age (14 days by default).
 
 ## Use it
 
@@ -46,7 +46,7 @@ Without `config`, the workflow uses the shared default,
 even if the caller repo has a `.pinact.yaml` of its own. It has no `files:` block, so pinact uses its
 built-in patterns from the caller's checkout: `.github/workflows/*.y{a,}ml`, and `action.y{a,}ml` at the
 root and up to three directories deep (which covers `.github/actions/<name>/action.y{a,}ml`). It requires
-actions to be at least 7 days old on every run, and skips
+actions to be at least 14 days old on every run, and skips
 `aquasecurity/*` actions, which pinact cannot verify from Actions runners, as well as references to
 `Infisical/common-actions` itself.
 
@@ -59,7 +59,7 @@ To change only the cooldown:
 
 ```yaml
         with:
-            min-age: 14
+            min-age: 30
 ```
 
 `min-age` takes precedence over every `min_age` in the config, including per-action `rules[].min_age`

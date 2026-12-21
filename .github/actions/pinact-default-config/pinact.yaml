@@ -13,10 +13,10 @@
 # .github/actions/<name>/action.y{a,}ml.
 version: 3
 
-# Supply-chain cooldown: every pinned action must be at least 7 days old,
+# Supply-chain cooldown: every pinned action must be at least 14 days old,
 # checked on every run, not only when an action is updated.
 min_age:
-  value: 7
+  value: 14
   always: true
 
 rules:

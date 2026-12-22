@@ -8,7 +8,9 @@ as an annotation on the PR.
 
 ## Use it
 
-Add a workflow to the calling repo:
+Repositories covered by the organization ruleset already run this through
+[Required checks](required-checks.md) and need no setup. To run it in another repo, or with your own
+inputs, add a workflow to the calling repo:
 
 ```yaml
 name: "Check workflow security"

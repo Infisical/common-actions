@@ -1,0 +1,21 @@
+name: "Required checks"
+
+# The default checks every Infisical repository must pass. An organization
+# ruleset ("Require workflows to pass before merging") runs this file.
+# Setup and releases: docs/required-checks.md
+#
+# Call each workflow by its full path and a released SHA. $/ and ./ do not work
+# here: in a ruleset run they fail with "workflow was not found".
+on:
+    pull_request:
+    merge_group:
+
+permissions:
+    contents: read
+
+jobs:
+    check-action-pins:
+        uses: Infisical/common-actions/.github/workflows/check-action-pins.yml@5bfc335fcc9c49dc6f7ebbdd8f8cce3af70725b5 # v0.0.4
+
+    check-workflow-security:
+        uses: Infisical/common-actions/.github/workflows/check-workflow-security.yml@5bfc335fcc9c49dc6f7ebbdd8f8cce3af70725b5 # v0.0.4

@@ -15,6 +15,10 @@ name: "Check workflow security"
 # The job summary records which one was used.
 
 on:
+    # Tests this repository's own PRs, using the PR's version of this file.
+    # Inputs are empty on this trigger, so any that need a value have a fallback
+    # where they are used.
+    pull_request:
     workflow_call:
         inputs:
             config:
@@ -40,7 +44,7 @@ permissions:
 jobs:
     zizmor:
         name: Workflows and actions free of security findings
-        runs-on: ${{ inputs.runs-on }}
+        runs-on: ${{ inputs.runs-on || 'ubuntu-latest' }}
         timeout-minutes: 10
         steps:
             - name: ☁️ Checkout source
@@ -85,6 +89,6 @@ jobs:
               with:
                   advanced-security: "false"
                   annotations: "true"
-                  persona: ${{ inputs.persona }}
+                  persona: ${{ inputs.persona || 'regular' }}
                   min-severity: ${{ inputs.min-severity }}
                   config: ${{ steps.config.outputs.path }}

@@ -1,0 +1,19 @@
+name: "Required: Check workflow security"
+
+# Entry point for an organization ruleset ("Require workflows to pass before
+# merging"). Select this file in the ruleset, not check-workflow-security.yml, which has
+# only a workflow_call trigger.
+#
+# The full reference is deliberate. In a ruleset run, $/ and ./ look for the
+# called workflow in the repository being checked and fail with "workflow was
+# not found". Bump the SHA after each release to roll out changes.
+on:
+    pull_request:
+    merge_group:
+
+permissions:
+    contents: read
+
+jobs:
+    check-workflow-security:
+        uses: Infisical/common-actions/.github/workflows/check-workflow-security.yml@5bfc335fcc9c49dc6f7ebbdd8f8cce3af70725b5 # v0.0.4

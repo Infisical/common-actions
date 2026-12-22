@@ -14,10 +14,6 @@ name: "Check GitHub Action pins"
 # The job summary records which one was used.
 
 on:
-    # Tests this repository's own PRs, using the PR's version of this file.
-    # Inputs are empty on this trigger, so any that need a value have a fallback
-    # where they are used.
-    pull_request:
     workflow_call:
         inputs:
             config:
@@ -39,7 +35,7 @@ permissions:
 jobs:
     pinact:
         name: Actions pinned, verified and old enough
-        runs-on: ${{ inputs.runs-on || 'ubuntu-latest' }}
+        runs-on: ${{ inputs.runs-on }}
         timeout-minutes: 10
         steps:
             - name: ☁️ Checkout source

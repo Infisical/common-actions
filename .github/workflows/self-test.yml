@@ -1,0 +1,19 @@
+name: "Self-test"
+
+# Runs this repository's own checks on its pull requests, using the PR's version
+# of each check, so changes are tested before release. Add a job here for every
+# new check-*.yml.
+on:
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    # $/ resolves to this repository at the PR's own commit, for both the
+    # workflow and the default config it loads.
+    check-action-pins:
+        uses: $/.github/workflows/check-action-pins.yml
+
+    check-workflow-security:
+        uses: $/.github/workflows/check-workflow-security.yml

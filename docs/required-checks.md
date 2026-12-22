@@ -14,8 +14,9 @@ Under **Require workflows to pass before merging**, add only `required-checks.ym
 
 ## Change or add a check
 
-1. Edit or add a `check-*.yml`. These also run on this repository's own pull requests, which tests them
-   before release.
+1. Edit or add a `check-*.yml`. For a new check, also add a job to
+   [`self-test.yml`](../.github/workflows/self-test.yml), which runs the pull request's version of each
+   check on this repository before release.
 2. Merge and tag a release.
 3. In `required-checks.yml`, update the SHA and version comment, or add a job for the new check. Other
    repositories get the change once this is merged.

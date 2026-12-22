@@ -13,8 +13,9 @@ Shared CI/CD actions and configurations for Infisical repositories
 
 ```
 .github/
-  workflows/   required-checks.yml, plus one reusable check-*.yml per check. GitHub does
-               not load workflows from subfolders.
+  workflows/   required-checks.yml, one reusable check-*.yml per check, and self-test.yml,
+               which runs the checks on this repository's own pull requests. GitHub
+               does not load workflows from subfolders.
   actions/     Composite actions, one folder per action with an action.yml. Shared
                configs live next to the action that serves them.
 docs/          One page per workflow.

@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/zizmorcore/zizmor/main/crates/zizmor/src/data/zizmor.schema.json
+# Shared default config for .github/workflows/check-workflow-security.yml, served by the
+# zizmor-default-config action next to it. Used when the caller does not set
+# `config`.
+#
+# zizmor is always run with --config, so a zizmor.yml in the caller repo is
+# not read unless the caller points `config` at it. Inline
+# `# zizmor: ignore[<audit>]` comments in the caller's files still apply.
+rules:
+  # Require a SHA for every action, including actions/* and github/*, which
+  # zizmor otherwise lets through with a tag. Matches check-action-pins.yml.
+  unpinned-uses:
+    config:
+      policies:
+        "*": hash-pin

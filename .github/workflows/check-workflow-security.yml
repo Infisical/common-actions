@@ -1,0 +1,90 @@
+name: "Check workflow security"
+
+# Reusable workflow: runs zizmor, a static analyser for GitHub Actions, over
+# the caller's workflows and actions, and fails on any finding at or above
+# `min-severity`. Findings are reported as annotations on the PR. It only
+# checks, never edits.
+# Usage and overrides: docs/check-workflow-security.md
+#
+# Config:
+#   - `inputs.config` empty (default): the zizmor.yml in
+#     .github/actions/zizmor-default-config, from the same commit as this
+#     workflow.
+#   - `inputs.config` set: that file in the caller repo, used as is. The job
+#     fails if it does not exist.
+# The job summary records which one was used.
+
+on:
+    workflow_call:
+        inputs:
+            config:
+                description: "Optional override: path to a zizmor config in the caller repo, used instead of the shared default."
+                type: string
+                default: ""
+            persona:
+                description: "zizmor auditing persona: regular, pedantic or auditor."
+                type: string
+                default: "regular"
+            min-severity:
+                description: "Optional minimum severity to report: informational, low, medium or high. Empty reports everything."
+                type: string
+                default: ""
+            runs-on:
+                description: "Runner label for the job."
+                type: string
+                default: "ubuntu-latest"
+
+permissions:
+    contents: read
+
+jobs:
+    zizmor:
+        name: Workflows and actions free of security findings
+        runs-on: ${{ inputs.runs-on }}
+        timeout-minutes: 10
+        steps:
+            - name: ☁️ Checkout source
+              uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+              with:
+                  persist-credentials: false
+
+            # $/ resolves to this repository at the commit this workflow runs
+            # from, not to the caller, so the default config always matches the
+            # SHA the caller pinned.
+            - name: Locate shared default config
+              id: default
+              if: inputs.config == ''
+              uses: $/.github/actions/zizmor-default-config
+
+            - name: Resolve config
+              id: config
+              env:
+                  CONFIG_PATH: ${{ inputs.config }}
+                  DEFAULT_PATH: ${{ steps.default.outputs.path }}
+              run: |
+                  if [ -z "$CONFIG_PATH" ]; then
+                      path="$DEFAULT_PATH"
+                      source="shared default (Infisical/common-actions, same commit as this workflow)"
+                  elif [ -f "$CONFIG_PATH" ]; then
+                      path="$CONFIG_PATH"
+                      source="caller override: $CONFIG_PATH"
+                  else
+                      echo "::error::config is set to '$CONFIG_PATH', but that file does not exist."
+                      exit 1
+                  fi
+                  echo "Using $source"
+                  echo "**zizmor config:** $source" >> "$GITHUB_STEP_SUMMARY"
+                  echo "path=$path" >> "$GITHUB_OUTPUT"
+
+            # advanced-security is off so the job needs no security-events
+            # permission and fails on findings instead of only uploading SARIF.
+            # The zizmor version is pinned by the action's own lockfile, so it
+            # changes only when this action's SHA is bumped.
+            - name: Check workflows
+              uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+              with:
+                  advanced-security: "false"
+                  annotations: "true"
+                  persona: ${{ inputs.persona }}
+                  min-severity: ${{ inputs.min-severity }}
+                  config: ${{ steps.config.outputs.path }}

@@ -16,3 +16,4 @@ docs/          One page per shared workflow or action.
 | Workflow | Purpose |
 | -------- | ------- |
 | [Check GitHub Action pins](docs/check-action-pins.md) | Fails when actions are not pinned to a verified SHA, or are newer than the minimum age. |
+| [Check workflow security](docs/check-workflow-security.md) | Fails on security issues in workflows and actions found by zizmor, such as template injection or excessive permissions. |

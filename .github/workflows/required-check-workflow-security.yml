@@ -15,4 +15,4 @@ permissions:
 
 jobs:
     check-workflow-security:
-        uses: Infisical/common-actions/.github/workflows/check-workflow-security.yml@5bfc335fcc9c49dc6f7ebbdd8f8cce3af70725b5 # v0.0.4
+        uses: Infisical/common-actions/.github/workflows/check-workflow-security.yml@dcdc9dc8f15a8f9781bfcd951c08446dedd0bcf6 # v0.0.5
